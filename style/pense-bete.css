@@ -1,0 +1,200 @@
+/* Pense-bête Git — feuille de style partagée (écran + impression A4) */
+
+:root {
+  --encre: #1c2430;
+  --gris: #5b6675;
+  --filet: #cfd6de;
+  --fond-carte: #f6f8fa;
+  --accent: #0b6e6e;
+  --accent-clair: #e3f2f1;
+  --vert: #1a7f37;
+  --orange: #9a5b00;
+  --rouge: #b42318;
+  --code-fond: #eef1f4;
+  --police: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  color: var(--encre);
+  background: #fff;
+  line-height: 1.4;
+}
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+.entete h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.5px; }
+.entete p { margin: 2px 0 0; color: var(--gris); }
+.btn-imprimer {
+  font: inherit;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-imprimer:hover { filter: brightness(1.1); }
+
+/* ---------- Titres de section ---------- */
+h2 {
+  margin: 26px 0 10px;
+  font-size: 1.25rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--filet);
+  padding-bottom: 3px;
+  break-after: avoid;
+}
+h3 { margin: 0 0 4px; font-size: 1.02rem; }
+
+p { margin: 6px 0; }
+
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--code-fond);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+pre {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  background: var(--code-fond);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+pre .c { color: var(--gris); }
+
+/* ---------- Cartes de commande ---------- */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.grille.une { grid-template-columns: 1fr; }
+
+.fiche {
+  background: var(--fond-carte);
+  border: 1px solid var(--filet);
+  border-radius: 8px;
+  padding: 10px 12px;
+  break-inside: avoid;
+}
+.fiche .role { margin: 0 0 4px; color: var(--gris); font-size: 0.93rem; }
+.fiche .note { font-size: 0.9rem; margin: 4px 0 0; }
+
+.fiche.large { grid-column: 1 / -1; }
+
+/* ---------- Niveaux de risque (texte + symbole : lisibles en noir et blanc) ---------- */
+.risque {
+  float: right;
+  margin-left: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+.risque.sur { color: var(--vert); }
+.risque.local { color: var(--orange); }
+.risque.danger { color: var(--rouge); }
+
+.legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; margin: 6px 0 12px; }
+.legende .risque { float: none; margin: 0 4px 0 0; }
+
+/* ---------- Schémas ---------- */
+.schema { margin: 6px 0 2px; text-align: center; }
+.schema svg { width: 100%; max-width: 330px; height: auto; }
+.schema svg.large { max-width: 460px; }
+#vue-ensemble svg { max-width: 100%; }
+
+svg text { font-family: var(--police); fill: var(--encre); }
+svg .t-petit { font-size: 11px; }
+svg .t-moyen { font-size: 13px; }
+svg .t-gras { font-weight: 700; }
+svg .t-gris { fill: var(--gris); }
+svg .t-accent { fill: var(--accent); }
+svg .t-rouge { fill: var(--rouge); }
+svg .zone { fill: var(--accent-clair); stroke: var(--accent); stroke-width: 1.5; }
+svg .zone-distante { fill: #fff; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; }
+svg .commit { fill: #fff; stroke: var(--encre); stroke-width: 2; }
+svg .commit-nouveau { fill: var(--accent-clair); stroke: var(--accent); stroke-width: 2.5; }
+svg .commit-perdu { fill: #fff; stroke: var(--gris); stroke-width: 2; stroke-dasharray: 4 3; }
+svg .lien { stroke: var(--encre); stroke-width: 2; fill: none; }
+svg .lien-perdu { stroke: var(--gris); stroke-width: 2; stroke-dasharray: 4 3; fill: none; }
+svg .fleche { stroke: var(--accent); stroke-width: 2; fill: none; }
+svg .fleche-retour { stroke: var(--gris); stroke-width: 1.8; fill: none; stroke-dasharray: 5 3; }
+svg .etiquette { fill: var(--accent); }
+svg .etiquette-txt { fill: #fff; font-size: 11px; font-weight: 700; }
+svg .etiquette-head { fill: var(--rouge); }
+svg .etiquette-tag { fill: #6b4e00; }
+svg .croix { stroke: var(--rouge); stroke-width: 2.5; }
+
+/* ---------- Tableaux ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+th, td { border: 1px solid var(--filet); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: var(--accent-clair); }
+tr { break-inside: avoid; }
+
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+
+.attention {
+  border-left: 4px solid var(--rouge);
+  background: #fdf1f0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  break-inside: avoid;
+}
+
+.pied { margin-top: 24px; color: var(--gris); font-size: 0.82rem; border-top: 1px solid var(--filet); padding-top: 6px; }
+
+/* ---------- Écran étroit ---------- */
+@media (max-width: 720px) {
+  .grille { grid-template-columns: 1fr; }
+  .entete { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Impression / export PDF (A4) ---------- */
+@page { size: A4; margin: 12mm 11mm; }
+
+@media print {
+  html { font-size: 12.5px; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { max-width: none; padding: 0; }
+  .btn-imprimer, .no-print { display: none !important; }
+  .grille { gap: 8px; }
+  .fiche { padding: 7px 9px; }
+  pre { font-size: 0.78rem; padding: 4px 8px; }
+  h2 { margin-top: 16px; }
+  .saut { break-before: page; }
+  a { color: inherit; text-decoration: none; }
+}

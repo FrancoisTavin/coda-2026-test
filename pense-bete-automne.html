@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pense-bête Git n°1 — les bases</title>
+  <link rel="stylesheet" href="style/pense-bete.css">
+  <script src="script/pense-bete.js" defer></script>
+</head>
+<body>
+<!-- Définitions partagées des pointes de flèche -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b6e6e"/>
+    </marker>
+    <marker id="pointe-grise" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6675"/>
+    </marker>
+  </defs>
+</svg>
+
+<main class="page">
+
+  <header class="entete">
+    <div>
+      <h1>Pense-bête Git n°1 : les bases</h1>
+      <p>Notions de la session d'automne · à quoi ça sert, comment l'écrire, ce que ça risque</p>
+    </div>
+    <button id="btn-imprimer" class="btn-imprimer" type="button">Imprimer / PDF</button>
+  </header>
+
+  <!-- ===================== VUE D'ENSEMBLE ===================== -->
+  <h2>1. Vue d'ensemble : où vivent mes fichiers ?</h2>
+
+  <div class="schema" id="vue-ensemble">
+    <svg viewBox="0 0 790 150" role="img" aria-label="Les quatre zones de Git : dossier de travail, index, dépôt local, dépôt distant, et les commandes qui font passer de l'une à l'autre">
+      <rect class="zone" x="10" y="25" width="140" height="82" rx="8"/>
+      <text class="t-moyen t-gras" x="80" y="46" text-anchor="middle">Dossier de travail</text>
+      <text class="t-petit t-gris" x="80" y="64" text-anchor="middle">vos fichiers,</text>
+      <text class="t-petit t-gris" x="80" y="78" text-anchor="middle">tels que vous les éditez</text>
+
+      <rect class="zone" x="220" y="25" width="140" height="82" rx="8"/>
+      <text class="t-moyen t-gras" x="290" y="46" text-anchor="middle">Index</text>
+      <text class="t-petit t-gris" x="290" y="64" text-anchor="middle">zone de préparation :</text>
+      <text class="t-petit t-gris" x="290" y="78" text-anchor="middle">le prochain commit</text>
+
+      <rect class="zone" x="430" y="25" width="140" height="82" rx="8"/>
+      <text class="t-moyen t-gras" x="500" y="46" text-anchor="middle">Dépôt local</text>
+      <text class="t-petit t-gris" x="500" y="64" text-anchor="middle">l'historique (commits)</text>
+      <text class="t-petit t-gris" x="500" y="78" text-anchor="middle">sur votre machine</text>
+
+      <rect class="zone-distante" x="640" y="25" width="140" height="82" rx="8"/>
+      <text class="t-moyen t-gras" x="710" y="46" text-anchor="middle">Dépôt distant</text>
+      <text class="t-petit t-gris" x="710" y="64" text-anchor="middle">GitHub (« origin »)</text>
+      <text class="t-petit t-gris" x="710" y="78" text-anchor="middle">partagé, sur Internet</text>
+
+      <line class="fleche" x1="152" y1="55" x2="218" y2="55" marker-end="url(#pointe)"/>
+      <text class="t-petit t-accent t-gras" x="185" y="48" text-anchor="middle">git add</text>
+      <line class="fleche" x1="362" y1="55" x2="428" y2="55" marker-end="url(#pointe)"/>
+      <text class="t-petit t-accent t-gras" x="395" y="48" text-anchor="middle">git commit</text>
+      <line class="fleche" x1="572" y1="55" x2="638" y2="55" marker-end="url(#pointe)"/>
+      <text class="t-petit t-accent t-gras" x="605" y="48" text-anchor="middle">git push</text>
+
+      <line class="fleche-retour" x1="638" y1="85" x2="572" y2="85" marker-end="url(#pointe-grise)"/>
+      <text class="t-petit t-gris t-gras" x="605" y="100" text-anchor="middle">git pull</text>
+      <path class="fleche-retour" d="M 428 118 H 150" marker-end="url(#pointe-grise)"/>
+      <text class="t-petit t-gris t-gras" x="290" y="134" text-anchor="middle">git restore · git reset · git switch</text>
+    </svg>
+  </div>
+  <p class="note"><code>git clone</code> copie en une fois tout le dépôt distant sur votre machine. Ensuite, le cycle habituel est : <strong>modifier → <code>add</code> → <code>commit</code> → <code>push</code></strong>. Un fichier non ajouté à l'index n'est pas dans le commit.</p>
+
+  <h2>2. Repères</h2>
+  <div class="grille">
+    <div class="fiche">
+      <h3>Désigner un commit</h3>
+      <ul>
+        <li><strong>hash</strong> : identifiant unique du commit (on peut garder les 7 premiers caractères : <code>a1b2c3d</code>)</li>
+        <li><code>HEAD</code> : le commit où vous êtes actuellement</li>
+        <li><code>HEAD~1</code> : le commit juste avant HEAD, <code>HEAD~2</code> : deux avant…</li>
+        <li><code>v1</code> : un tag (nom lisible posé sur un commit)</li>
+      </ul>
+    </div>
+    <div class="fiche">
+      <h3>Noms à connaître</h3>
+      <ul>
+        <li><code>main</code> : la branche principale (l'historique que l'on suit)</li>
+        <li><code>origin</code> : le nom du dépôt distant (GitHub)</li>
+        <li><code>origin/main</code> : <em>votre souvenir</em> de ce que contient GitHub, mis à jour à chaque échange avec lui</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>3. Niveaux de risque</h2>
+  <div class="legende">
+    <span><span class="risque sur">○ Sans risque</span> ne supprime rien</span>
+    <span><span class="risque local">△ Réécrit</span> modifie l'historique ou un fichier</span>
+    <span><span class="risque danger">✕ Destructif</span> du travail peut être perdu pour de bon</span>
+  </div>
+
+  <!-- ===================== ENREGISTRER ===================== -->
+  <h2>4. Démarrer et enregistrer</h2>
+  <div class="grille">
+    <div class="fiche">
+      <h3>git clone <span class="risque sur">○</span></h3>
+      <p class="role">Copie un dépôt GitHub (historique compris) sur votre machine. Une seule fois par projet.</p>
+      <pre>git clone https://github.com/compte/depot.git
+cd depot</pre>
+    </div>
+    <div class="fiche">
+      <h3>git status <span class="risque sur">○</span></h3>
+      <p class="role">Où en suis-je ? Fichiers modifiés, préparés, non suivis, commits en avance.</p>
+      <pre>git status</pre>
+      <p class="note">À lancer sans hésiter, avant et après chaque action.</p>
+    </div>
+    <div class="fiche">
+      <h3>git add <span class="risque sur">○</span></h3>
+      <p class="role">Prépare des fichiers pour le prochain commit (les place dans l'index).</p>
+      <pre>git add fichier.txt
+git add .          <span class="c"># tout le dossier courant</span></pre>
+    </div>
+    <div class="fiche">
+      <h3>git commit <span class="risque sur">○</span></h3>
+      <p class="role">Enregistre l'index dans l'historique, avec un message.</p>
+      <pre>git commit -m "Ajoute la page d'accueil"</pre>
+      <p class="note">Un commit = une idée. Le message dit ce qui change et pourquoi.</p>
+    </div>
+    <div class="fiche large">
+      <h3>git log <span class="risque sur">○</span></h3>
+      <p class="role">Affiche l'historique, du plus récent au plus ancien.</p>
+      <pre>git log              <span class="c"># complet : hash, auteur, date, message</span>
+git log --oneline    <span class="c"># une ligne par commit : hash court + message</span></pre>
+      <p class="note">Touche <kbd>q</kbd> pour quitter l'affichage.</p>
+    </div>
+  </div>
+
+  <!-- ===================== COMPARER ===================== -->
+  <h2>5. Comparer et enquêter</h2>
+  <div class="grille">
+    <div class="fiche">
+      <h3>git diff <span class="risque sur">○</span></h3>
+      <p class="role">Montre ligne par ligne ce qui a changé (<code>-</code> supprimé, <code>+</code> ajouté).</p>
+      <pre>git diff                      <span class="c"># modifs pas encore ajoutées</span>
+git diff HEAD~1 HEAD          <span class="c"># entre deux commits</span>
+git diff a1b2c3d e4f5a6b</pre>
+    </div>
+    <div class="fiche">
+      <h3>git diff : les résumés <span class="risque sur">○</span></h3>
+      <p class="role">Pour mesurer un changement sans lire tout le détail.</p>
+      <pre>git diff --stat HEAD~3 HEAD      <span class="c"># par fichier</span>
+git diff --shortstat HEAD~3 HEAD <span class="c"># total en une ligne</span>
+git diff --numstat HEAD~3 HEAD   <span class="c"># colonnes : ajouts, retraits</span></pre>
+    </div>
+    <div class="fiche">
+      <h3>git log -S <span class="risque sur">○</span></h3>
+      <p class="role">Quel commit a ajouté ou retiré ce texte ?</p>
+      <pre>git log -S"mot_recherche" --oneline</pre>
+    </div>
+    <div class="fiche">
+      <h3>git blame <span class="risque sur">○</span></h3>
+      <p class="role">Qui a écrit chaque ligne, dans quel commit ?</p>
+      <pre>git blame fichier.txt
+git blame -L 10,20 fichier.txt  <span class="c"># lignes 10 à 20</span></pre>
+    </div>
+  </div>
+
+  <!-- ===================== CORRIGER ===================== -->
+  <h2>6. Corriger</h2>
+  <div class="grille">
+    <div class="fiche">
+      <h3>git commit --amend <span class="risque local">△ Réécrit</span></h3>
+      <p class="role">Remplace le dernier commit (faute dans le message, fichier oublié).</p>
+      <pre>git commit --amend -m "Nouveau message"
+
+<span class="c"># fichier oublié :</span>
+git add fichier_oublie.txt
+git commit --amend --no-edit</pre>
+      <div class="schema">
+        <svg viewBox="0 0 300 100" role="img" aria-label="Amend : le commit C est remplacé par C prime">
+          <rect class="etiquette" x="136" y="2" width="40" height="17" rx="3"/>
+          <text class="etiquette-txt" x="156" y="14" text-anchor="middle">main</text>
+          <line class="lien" x1="156" y1="19" x2="156" y2="31" style="stroke:#0b6e6e"/>
+          <line class="lien" x1="44" y1="50" x2="76" y2="50"/>
+          <line class="lien" x1="104" y1="50" x2="140" y2="50"/>
+          <line class="lien-perdu" x1="98" y1="60" x2="140" y2="82"/>
+          <circle class="commit" cx="30" cy="50" r="14"/><text class="t-moyen t-gras" x="30" y="55" text-anchor="middle">A</text>
+          <circle class="commit" cx="90" cy="50" r="14"/><text class="t-moyen t-gras" x="90" y="55" text-anchor="middle">B</text>
+          <circle class="commit-nouveau" cx="156" cy="50" r="14"/><text class="t-moyen t-gras" x="156" y="55" text-anchor="middle">C'</text>
+          <circle class="commit-perdu" cx="156" cy="86" r="11"/><text class="t-petit t-gris" x="156" y="90" text-anchor="middle">C</text>
+          <text class="t-petit t-accent t-gras" x="180" y="54">C' remplace C</text>
+          <text class="t-petit t-gris" x="172" y="90">C est abandonné</text>
+        </svg>
+      </div>
+      <p class="note"><strong>Déjà poussé ? Ne le faites pas</strong> : le push sera refusé (l'historique n'est plus le même).</p>
+    </div>
+
+    <div class="fiche">
+      <h3>git revert <span class="risque sur">○</span></h3>
+      <p class="role">Crée un <em>nouveau</em> commit qui annule un commit précédent. Rien n'est effacé : la bonne méthode pour un commit déjà poussé.</p>
+      <pre>git revert a1b2c3d
+git revert HEAD     <span class="c"># annule le dernier commit</span></pre>
+      <div class="schema">
+        <svg viewBox="0 0 300 80" role="img" aria-label="Revert : un commit E est ajouté après D pour annuler D">
+          <rect class="etiquette" x="212" y="2" width="40" height="17" rx="3"/>
+          <text class="etiquette-txt" x="232" y="14" text-anchor="middle">main</text>
+          <line class="lien" x1="232" y1="19" x2="232" y2="31" style="stroke:#0b6e6e"/>
+          <line class="lien" x1="44" y1="50" x2="76" y2="50"/>
+          <line class="lien" x1="104" y1="50" x2="136" y2="50"/>
+          <line class="lien" x1="164" y1="50" x2="196" y2="50"/>
+          <line class="lien" x1="224" y1="50" x2="216" y2="50"/>
+          <circle class="commit" cx="30" cy="50" r="14"/><text class="t-moyen t-gras" x="30" y="55" text-anchor="middle">A</text>
+          <circle class="commit" cx="90" cy="50" r="14"/><text class="t-moyen t-gras" x="90" y="55" text-anchor="middle">B</text>
+          <circle class="commit" cx="150" cy="50" r="14"/><text class="t-moyen t-gras" x="150" y="55" text-anchor="middle">C</text>
+          <circle class="commit-nouveau" cx="210" cy="50" r="14"/><text class="t-moyen t-gras" x="210" y="55" text-anchor="middle">E</text>
+          <text class="t-petit t-gris" x="30" y="76">E annule le contenu de C (C reste visible)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="fiche">
+      <h3>git restore <span class="risque danger">✕ Destructif</span></h3>
+      <p class="role">Abandonne les modifications non commitées d'un fichier : retour à la version du dernier commit.</p>
+      <pre>git restore fichier.txt</pre>
+      <p class="note">Les modifications abandonnées ne se récupèrent pas.</p>
+    </div>
+
+    <div class="fiche">
+      <h3>git reset --soft <span class="risque local">△ Réécrit</span></h3>
+      <p class="role">Défait des commits <em>locaux</em> mais garde le travail dans l'index (prêt à être recommité autrement).</p>
+      <pre>git reset --soft HEAD~1   <span class="c"># défait le dernier commit</span>
+git reset --soft HEAD~3   <span class="c"># défait les trois derniers</span></pre>
+    </div>
+
+    <div class="fiche large">
+      <h3>git reset --hard <span class="risque danger">✕ Destructif</span></h3>
+      <p class="role">Revient à un commit et <strong>supprime</strong> les commits suivants <em>et</em> les modifications du dossier de travail.</p>
+      <pre>git reset --hard HEAD~1       <span class="c"># retour à l'avant-dernier commit</span>
+git reset --hard a1b2c3d      <span class="c"># retour à un commit précis</span></pre>
+      <div class="schema">
+        <svg viewBox="0 0 300 90" role="img" aria-label="Reset hard : le commit D est supprimé, main revient sur C">
+          <rect class="etiquette" x="130" y="2" width="40" height="17" rx="3"/>
+          <text class="etiquette-txt" x="150" y="14" text-anchor="middle">main</text>
+          <line class="lien" x1="150" y1="19" x2="150" y2="31" style="stroke:#0b6e6e"/>
+          <line class="lien" x1="44" y1="50" x2="76" y2="50"/>
+          <line class="lien" x1="104" y1="50" x2="136" y2="50"/>
+          <line class="lien-perdu" x1="164" y1="50" x2="196" y2="50"/>
+          <circle class="commit" cx="30" cy="50" r="14"/><text class="t-moyen t-gras" x="30" y="55" text-anchor="middle">A</text>
+          <circle class="commit" cx="90" cy="50" r="14"/><text class="t-moyen t-gras" x="90" y="55" text-anchor="middle">B</text>
+          <circle class="commit" cx="150" cy="50" r="14"/><text class="t-moyen t-gras" x="150" y="55" text-anchor="middle">C</text>
+          <circle class="commit-perdu" cx="210" cy="50" r="14"/><text class="t-moyen t-gris" x="210" y="55" text-anchor="middle">D</text>
+          <line class="croix" x1="199" y1="39" x2="221" y2="61"/><line class="croix" x1="221" y1="39" x2="199" y2="61"/>
+          <text class="t-petit t-rouge t-gras" x="234" y="54">D perdu</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VOYAGER ===================== -->
+  <h2>7. Voyager dans l'historique</h2>
+  <div class="grille">
+    <div class="fiche">
+      <h3>git switch --detach <span class="risque sur">○</span></h3>
+      <p class="role">Regarder le projet tel qu'il était à un commit (« HEAD détaché »). On observe, on ne commite pas ici.</p>
+      <pre>git switch --detach a1b2c3d
+<span class="c"># ... on observe, on teste ...</span>
+git switch main            <span class="c"># retour au présent</span></pre>
+      <div class="schema">
+        <svg viewBox="0 0 300 90" role="img" aria-label="HEAD détaché : HEAD pointe sur B alors que main est sur D">
+          <rect class="etiquette-head" x="68" y="2" width="44" height="17" rx="3"/>
+          <text class="etiquette-txt" x="90" y="14" text-anchor="middle">HEAD</text>
+          <line class="lien" x1="90" y1="19" x2="90" y2="31" style="stroke:#b42318"/>
+          <rect class="etiquette" x="190" y="2" width="40" height="17" rx="3"/>
+          <text class="etiquette-txt" x="210" y="14" text-anchor="middle">main</text>
+          <line class="lien" x1="210" y1="19" x2="210" y2="31" style="stroke:#0b6e6e"/>
+          <line class="lien" x1="44" y1="50" x2="76" y2="50"/>
+          <line class="lien" x1="104" y1="50" x2="136" y2="50"/>
+          <line class="lien" x1="164" y1="50" x2="196" y2="50"/>
+          <circle class="commit" cx="30" cy="50" r="14"/><text class="t-moyen t-gras" x="30" y="55" text-anchor="middle">A</text>
+          <circle class="commit-nouveau" cx="90" cy="50" r="14"/><text class="t-moyen t-gras" x="90" y="55" text-anchor="middle">B</text>
+          <circle class="commit" cx="150" cy="50" r="14"/><text class="t-moyen t-gras" x="150" y="55" text-anchor="middle">C</text>
+          <circle class="commit" cx="210" cy="50" r="14"/><text class="t-moyen t-gras" x="210" y="55" text-anchor="middle">D</text>
+          <text class="t-petit t-gris" x="20" y="82">Le dossier de travail montre l'état du commit B.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="fiche">
+      <h3>git restore --source <span class="risque local">△ Écrase le fichier</span></h3>
+      <p class="role">Rapporte dans le dossier de travail la version d'<em>un fichier</em> telle qu'elle était dans un commit. L'historique ne change pas.</p>
+      <pre>git restore --source a1b2c3d fichier.txt
+git add fichier.txt
+git commit -m "Retour à l'ancienne version du fichier"</pre>
+      <p class="note">Le fichier actuel est remplacé : à n'utiliser que si ses modifications en cours ne servent plus.</p>
+    </div>
+  </div>
+
+  <!-- ===================== PARTAGER ===================== -->
+  <h2>8. Partager avec GitHub</h2>
+  <div class="grille">
+    <div class="fiche">
+      <h3>git push <span class="risque sur">○</span></h3>
+      <p class="role">Envoie vos commits locaux vers GitHub.</p>
+      <pre>git push</pre>
+      <p class="note"><strong>Ne pousse pas les tags</strong> (voir plus bas). <strong>Refusé</strong> si GitHub contient des commits que vous n'avez pas, ou si vous avez réécrit un commit déjà poussé (<code>--amend</code>, <code>reset</code>).</p>
+    </div>
+    <div class="fiche">
+      <h3>git pull <span class="risque sur">○</span></h3>
+      <p class="role">Récupère les nouveaux commits de GitHub et les ajoute à votre historique.</p>
+      <pre>git pull</pre>
+      <p class="note">À faire sans commit local en attente de push (sinon Git devra fusionner : notion vue plus tard).</p>
+    </div>
+    <div class="fiche large">
+      <h3>Quand le push est refusé après un <code>--amend</code> : s'aligner sur GitHub <span class="risque danger">✕ Destructif</span></h3>
+      <p class="role">Si vos commits locaux sont à abandonner, on remet le dépôt local exactement comme GitHub.</p>
+      <pre>git reset --hard origin/main</pre>
+      <p class="note">Les commits locaux non poussés et les modifications en cours sont perdus. <strong>On ne force jamais avec <code>--force</code> pour « faire passer » le push.</strong></p>
+    </div>
+  </div>
+
+  <!-- ===================== TAGS ===================== -->
+  <h2>9. Les tags : marquer un commit</h2>
+  <div class="schema">
+    <svg class="large" viewBox="0 0 420 86" role="img" aria-label="Deux tags v1 et v2 posés sur des commits de l'historique">
+      <rect class="etiquette-tag" x="130" y="2" width="30" height="17" rx="3"/>
+      <text class="etiquette-txt" x="145" y="14" text-anchor="middle">v1</text>
+      <line class="lien" x1="145" y1="19" x2="145" y2="31" style="stroke:#6b4e00"/>
+      <rect class="etiquette-tag" x="310" y="2" width="30" height="17" rx="3"/>
+      <text class="etiquette-txt" x="325" y="14" text-anchor="middle">v2</text>
+      <line class="lien" x1="325" y1="19" x2="325" y2="31" style="stroke:#6b4e00"/>
+      <line class="lien" x1="44" y1="50" x2="76" y2="50"/><line class="lien" x1="104" y1="50" x2="136" y2="50"/>
+      <line class="lien" x1="164" y1="50" x2="196" y2="50"/><line class="lien" x1="224" y1="50" x2="256" y2="50"/>
+      <line class="lien" x1="284" y1="50" x2="316" y2="50"/><line class="lien" x1="344" y1="50" x2="376" y2="50"/>
+      <circle class="commit" cx="30" cy="50" r="14"/><circle class="commit" cx="90" cy="50" r="14"/>
+      <circle class="commit" cx="150" cy="50" r="14"/><circle class="commit" cx="210" cy="50" r="14"/>
+      <circle class="commit" cx="270" cy="50" r="14"/><circle class="commit" cx="330" cy="50" r="14"/>
+      <circle class="commit" cx="390" cy="50" r="14"/>
+      <text class="t-petit t-gris" x="12" y="78">Un tag est un nom fixe posé sur un commit : il ne bouge pas.</text>
+    </svg>
+  </div>
+  <div class="grille">
+    <div class="fiche">
+      <h3>Créer, lister, supprimer (local) <span class="risque sur">○</span></h3>
+      <pre>git tag v1                 <span class="c"># tag léger, sur HEAD</span>
+git tag v1 a1b2c3d         <span class="c"># sur un commit précis</span>
+git tag -a v1 -m "Version 1"  <span class="c"># annoté : auteur, date, message</span>
+git tag                    <span class="c"># liste les tags</span>
+git tag -d v1              <span class="c"># supprime le tag (en local)</span></pre>
+    </div>
+    <div class="fiche">
+      <h3>Partager les tags <span class="risque sur">○</span></h3>
+      <pre>git push origin v1         <span class="c"># envoie un tag</span>
+git push --tags            <span class="c"># envoie tous les tags</span>
+git push origin --delete v1   <span class="c"># supprime sur GitHub</span>
+git ls-remote --tags origin   <span class="c"># tags présents sur GitHub</span></pre>
+      <p class="note">Supprimer un tag en local ne le supprime pas sur GitHub (et inversement).</p>
+    </div>
+  </div>
+
+  <!-- ===================== SITUATIONS ===================== -->
+  <h2 class="saut">10. Que faire quand… ?</h2>
+  <table>
+    <thead><tr><th style="width:52%">Situation</th><th>Commande</th></tr></thead>
+    <tbody>
+      <tr><td>Faute dans le message du dernier commit, ou fichier oublié (pas encore poussé)</td><td><code>git commit --amend</code></td></tr>
+      <tr><td>Je veux abandonner mes modifications d'un fichier</td><td><code>git restore fichier</code> ✕</td></tr>
+      <tr><td>Un commit déjà poussé est mauvais</td><td><code>git revert &lt;commit&gt;</code> puis <code>git push</code></td></tr>
+      <tr><td>Défaire mon dernier commit local en gardant le travail</td><td><code>git reset --soft HEAD~1</code></td></tr>
+      <tr><td>Tout jeter jusqu'à un commit (local uniquement)</td><td><code>git reset --hard &lt;commit&gt;</code> ✕</td></tr>
+      <tr><td>Voir le projet à une date passée</td><td><code>git switch --detach &lt;commit&gt;</code> puis <code>git switch main</code></td></tr>
+      <tr><td>Retrouver l'ancienne version d'un seul fichier</td><td><code>git restore --source &lt;commit&gt; fichier</code></td></tr>
+      <tr><td>Le push est refusé après un amend, mes commits locaux sont à abandonner</td><td><code>git reset --hard origin/main</code> ✕</td></tr>
+      <tr><td>GitHub a de nouveaux commits, je n'ai rien en attente</td><td><code>git pull</code></td></tr>
+      <tr><td>Quand ce texte est-il apparu dans le projet ?</td><td><code>git log -S"texte" --oneline</code></td></tr>
+      <tr><td>Qui a écrit cette ligne ?</td><td><code>git blame -L 10,10 fichier</code></td></tr>
+      <tr><td>Mes tags ne sont pas sur GitHub</td><td><code>git push --tags</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>11. Les pièges</h2>
+  <ul>
+    <li>Un fichier modifié mais non ajouté (<code>git add</code>) n'est <strong>pas</strong> dans le commit : vérifier avec <code>git status</code>.</li>
+    <li>Réécrire un commit déjà poussé (<code>--amend</code>, <code>reset</code>) provoque un push refusé : préférer <code>revert</code>.</li>
+    <li><code>git push</code> n'envoie pas les tags.</li>
+    <li>Les commandes marquées ✕ détruisent du travail : lire <code>git status</code> avant de les lancer.</li>
+    <li>En HEAD détaché, ne pas faire de commits que l'on voudrait garder : revenir d'abord sur <code>main</code>.</li>
+  </ul>
+
+  <p class="pied">Pense-bête n°1 · bases de Git (session d'automne). Le pense-bête n°2 couvrira les notions de la session avancée.</p>
+</main>
+</body>
+</html>
