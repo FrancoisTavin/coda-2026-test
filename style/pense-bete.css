@@ -55,6 +55,7 @@ body {
   cursor: pointer;
 }
 .btn-imprimer:hover { filter: brightness(1.1); }
+a.btn-imprimer { display: inline-block; text-decoration: none; }
 
 /* ---------- Titres de section ---------- */
 h2 {
